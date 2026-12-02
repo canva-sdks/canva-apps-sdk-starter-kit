@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-02
+
+### 📦 Dependencies
+
+- Upgraded preview version of `@canva/intents` from `2.8.1-beta.0` to `2.8.1-beta.3`.
+- Upgraded `@canva/intents` from `2.8.0` to `2.9.0`.
+
 ## 2026-11-23
 
 ### 🔧 Changed

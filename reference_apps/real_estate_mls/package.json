@@ -26,7 +26,7 @@
     "@canva/asset": "^2.4.0",
     "@canva/design": "^2.14.0",
     "@canva/error": "^2.2.2",
-    "@canva/intents": "^2.8.0",
+    "@canva/intents": "^2.9.0",
     "@canva/platform": "^2.2.3",
     "@canva/user": "^2.3.0",
     "@tanstack/react-query": "5.105.1",
