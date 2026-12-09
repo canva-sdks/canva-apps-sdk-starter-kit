@@ -7,7 +7,7 @@ import {
   Text,
   TextInput,
 } from "@canva/app-ui-kit";
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import * as styles from "styles/components.css";
 // Canva SDKs for accessing user authentication and design metadata
 import { auth } from "@canva/user";
@@ -29,7 +29,7 @@ export const App = () => {
   const [error, setError] = useState<string | undefined>();
 
   // Retrieves design data from the backend using design tokens for secure access
-  const getDesignData = async () => {
+  const getDesignData = useCallback(async () => {
     setState("loading");
     setError(undefined);
     try {
@@ -55,7 +55,12 @@ export const App = () => {
     } finally {
       setState("idle");
     }
-  };
+  }, []);
+
+  const refreshDesignData = useCallback(
+    () => getDesignData().then(setDesignData),
+    [getDesignData],
+  );
 
   // Saves design data to the backend using tokens and metadata from Canva
   const saveDesignData = async () => {
@@ -93,11 +98,9 @@ export const App = () => {
     }
   };
 
-  const refreshDesignData = () => getDesignData().then(setDesignData);
-
   useEffect(() => {
     refreshDesignData();
-  }, []);
+  }, [refreshDesignData]);
 
   return (
     <div className={styles.scrollContainer}>

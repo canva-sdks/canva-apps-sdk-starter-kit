@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-09
+
+### 🔧 Changed
+
+- Replaced nested ternaries with early returns in the `authentication`, `multi_provider_authentication` and `autofill` examples, so they are easier to read.
+- Updated the `url_expander_intent` example description to refer to Cora, the new name for Canva AI.
+- Updated the TypeScript configuration to ES2021, in line with the browsers Canva supports and Node.js 22 and later. Apps can now use ES2021 features such as `String.prototype.replaceAll` and `Promise.any`.
+
+### 🐞 Fixed
+
+- Merged duplicate imports in the `content_publisher_intent`, `implement_multiple_intents` and `intent_navigation` examples.
+- Fixed React hook violations in the `authentication`, `multi_provider_authentication`, `design_token`, `table_elements` and `content_publisher_intent` examples, so callbacks and effects no longer close over stale state.
+
+### 📦 Dependencies
+
+- Upgraded `@canva/app-ui-kit` from `5.16.1` to `5.16.2`.
+- Upgraded `@canva/design` from `2.14.0` to `3.0.0`.
+- Upgraded `@canva/app-hooks` from `0.0.0-beta.4` to `0.0.0-beta.5`.
+- Upgraded `@canva/app-components` from `2.9.0` to `2.10.0`.
+
 ## 2026-12-02
 
 ### 📦 Dependencies

@@ -190,7 +190,7 @@ export const App = () => {
 
   const onAddCell = useCallback(() => {
     tableState.cells = [...(tableState.cells || []), {}];
-  }, []);
+  }, [tableState]);
 
   return (
     <div className={styles.scrollContainer}>

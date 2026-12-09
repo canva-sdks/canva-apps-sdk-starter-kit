@@ -9,8 +9,7 @@ import type {
 } from "@canva/intents/content";
 import { createRoot } from "react-dom/client";
 import "@canva/app-ui-kit/styles.css";
-import { AppUiProvider, Box } from "@canva/app-ui-kit";
-import { Rows, Text } from "@canva/app-ui-kit";
+import { AppUiProvider, Box, Rows, Text } from "@canva/app-ui-kit";
 import * as styles from "styles/components.css";
 
 // This example demonstrates how to launch Content Publisher Intent and Bulk Create with Data Connector Intent from within a Design Editor Intent.

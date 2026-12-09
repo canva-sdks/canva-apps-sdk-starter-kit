@@ -1,8 +1,7 @@
 import "@canva/app-ui-kit/styles.css";
 import type { DesignEditorIntent } from "@canva/intents/design";
-import { AppUiProvider } from "@canva/app-ui-kit";
+import { AppUiProvider, Button, Rows, Text } from "@canva/app-ui-kit";
 import { createRoot } from "react-dom/client";
-import { Button, Rows, Text } from "@canva/app-ui-kit";
 import { requestOpenExternalUrl } from "@canva/platform";
 import * as styles from "styles/components.css";
 

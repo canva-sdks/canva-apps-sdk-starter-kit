@@ -1,16 +1,7 @@
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "es2018",
-      "es2019.array",
-      "es2019.object",
-      "es2019.string",
-      "es2020.promise",
-      "es2020.string"
-    ],
+    "lib": ["dom", "dom.iterable", "es2021"],
     "types": ["node", "webpack-env", "jest"],
     "composite": false,
     "declaration": false,
@@ -25,7 +16,7 @@
     "strict": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "target": "ES2019",
+    "target": "ES2021",
     "sourceMap": true,
     "inlineSources": true,
     "module": "ESNext",

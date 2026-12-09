@@ -59,7 +59,7 @@ The app, once submitted to Canva, will be rendered in a sandboxed iframe within 
 
 ## Code Style
 
-- **TypeScript**: Strict mode enabled, ES2019 target.
+- **TypeScript**: Strict mode enabled, ES2021 target.
 - **Prettier**: 80 char width, 2 spaces, trailing commas, double quotes.
 - **ESLint**: Canva's app plugin with i18n rules.
 - **Imports**: Use absolute paths for `styles` directory.
