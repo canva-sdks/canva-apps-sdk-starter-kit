@@ -94,6 +94,33 @@ export function App() {
     }
   };
 
+  const renderDatasetFields = () => {
+    if (isLoadingDataset) {
+      return <LoadingIndicator size="small" />;
+    }
+
+    if (datasetFields.length === 0) {
+      return (
+        <Text tone="secondary">
+          No fields are tagged for Autofill in this design yet.
+        </Text>
+      );
+    }
+
+    return (
+      <Rows spacing="0.5u">
+        <Text size="small" tone="secondary">
+          Tagged fields:
+        </Text>
+        {datasetFields.map((field) => (
+          <Text key={field.label} size="small">
+            {`• ${field.label} (${field.type})`}
+          </Text>
+        ))}
+      </Rows>
+    );
+  };
+
   return (
     <div className={styles.scrollContainer}>
       <Rows spacing="2u">
@@ -103,24 +130,7 @@ export function App() {
           then autofill the design with a hardcoded data table.
         </Text>
 
-        {isLoadingDataset ? (
-          <LoadingIndicator size="small" />
-        ) : datasetFields.length === 0 ? (
-          <Text tone="secondary">
-            No fields are tagged for Autofill in this design yet.
-          </Text>
-        ) : (
-          <Rows spacing="0.5u">
-            <Text size="small" tone="secondary">
-              Tagged fields:
-            </Text>
-            {datasetFields.map((field) => (
-              <Text key={field.label} size="small">
-                {`• ${field.label} (${field.type})`}
-              </Text>
-            ))}
-          </Rows>
-        )}
+        {renderDatasetFields()}
 
         <Button
           variant="secondary"

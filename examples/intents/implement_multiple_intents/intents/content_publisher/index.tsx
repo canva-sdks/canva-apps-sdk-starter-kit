@@ -9,8 +9,7 @@ import type {
 } from "@canva/intents/content";
 import { createRoot } from "react-dom/client";
 import "@canva/app-ui-kit/styles.css";
-import { AppUiProvider, Box, Button } from "@canva/app-ui-kit";
-import { Rows, Text } from "@canva/app-ui-kit";
+import { AppUiProvider, Box, Button, Rows, Text } from "@canva/app-ui-kit";
 import * as styles from "styles/components.css";
 import { requestOpenExternalUrl } from "@canva/platform";
 

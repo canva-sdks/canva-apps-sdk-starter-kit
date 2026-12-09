@@ -26,6 +26,10 @@ const googleScope = new Set(["openid", "profile", "email"]);
 const META_BACKEND_URL = `${BACKEND_HOST}/meta-route`;
 const GOOGLE_BACKEND_URL = `${BACKEND_HOST}/google-route`;
 
+const getScope = (provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER) => {
+  return provider === META_PROVIDER ? metaScope : googleScope;
+};
+
 type ProviderStatus = {
   accessTokenResponse: AccessTokenResponse | null | undefined;
   error: string | null;
@@ -63,63 +67,34 @@ export function App() {
     responseBody: undefined,
   });
 
-  useEffect(() => {
-    // Check if users are already authenticated when the component mounts
-    retrieveAndSetToken(META_PROVIDER);
-    retrieveAndSetToken(GOOGLE_PROVIDER);
-  }, [metaOauth, googleOauth]);
-
-  const getOauthClient = (
-    provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
-  ) => {
-    return provider === META_PROVIDER ? metaOauth : googleOauth;
-  };
-
-  const getScope = (
-    provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
-  ) => {
-    return provider === META_PROVIDER ? metaScope : googleScope;
-  };
-
-  const getStatus = (
-    provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
-  ) => {
-    return provider === META_PROVIDER ? metaStatus : googleStatus;
-  };
-
-  const setStatus = (
-    provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
-    updates: Partial<ProviderStatus>,
-  ) => {
-    if (provider === META_PROVIDER) {
-      setMetaStatus((prev) => ({ ...prev, ...updates }));
-    } else {
-      setGoogleStatus((prev) => ({ ...prev, ...updates }));
-    }
-  };
-
-  const authorize = useCallback(
-    async (provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER) => {
-      const oauth = getOauthClient(provider);
-      const scope = getScope(provider);
-
-      setStatus(provider, {
-        accessTokenResponse: undefined,
-        error: null,
-        loading: true,
-      });
-      try {
-        // Trigger the OAuth authorization flow for the specific provider
-        await oauth.requestAuthorization({ scope });
-        await retrieveAndSetToken(provider);
-      } catch (error) {
-        setStatus(provider, {
-          error: error instanceof Error ? error.message : "Unknown error",
-          loading: false,
-        });
-      }
+  // These helpers are memoized so the callbacks below can list them as
+  // dependencies without being recreated on every render
+  const getOauthClient = useCallback(
+    (provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER) => {
+      return provider === META_PROVIDER ? metaOauth : googleOauth;
     },
     [metaOauth, googleOauth],
+  );
+
+  const getStatus = useCallback(
+    (provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER) => {
+      return provider === META_PROVIDER ? metaStatus : googleStatus;
+    },
+    [metaStatus, googleStatus],
+  );
+
+  const setStatus = useCallback(
+    (
+      provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
+      updates: Partial<ProviderStatus>,
+    ) => {
+      if (provider === META_PROVIDER) {
+        setMetaStatus((prev) => ({ ...prev, ...updates }));
+      } else {
+        setGoogleStatus((prev) => ({ ...prev, ...updates }));
+      }
+    },
+    [],
   );
 
   // IMPORTANT: Always call getAccessToken when you need a token - tokens can expire.
@@ -149,7 +124,37 @@ export function App() {
         });
       }
     },
-    [metaOauth, googleOauth],
+    [getOauthClient, setStatus],
+  );
+
+  useEffect(() => {
+    // Check if users are already authenticated when the component mounts
+    retrieveAndSetToken(META_PROVIDER);
+    retrieveAndSetToken(GOOGLE_PROVIDER);
+  }, [retrieveAndSetToken]);
+
+  const authorize = useCallback(
+    async (provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER) => {
+      const oauth = getOauthClient(provider);
+      const scope = getScope(provider);
+
+      setStatus(provider, {
+        accessTokenResponse: undefined,
+        error: null,
+        loading: true,
+      });
+      try {
+        // Trigger the OAuth authorization flow for the specific provider
+        await oauth.requestAuthorization({ scope });
+        await retrieveAndSetToken(provider);
+      } catch (error) {
+        setStatus(provider, {
+          error: error instanceof Error ? error.message : "Unknown error",
+          loading: false,
+        });
+      }
+    },
+    [getOauthClient, setStatus, retrieveAndSetToken],
   );
 
   const logout = useCallback(
@@ -167,7 +172,7 @@ export function App() {
         responseBody: undefined,
       });
     },
-    [metaOauth, googleOauth],
+    [getOauthClient, setStatus],
   );
 
   const fetchData = useCallback(
@@ -202,8 +207,86 @@ export function App() {
         });
       }
     },
-    [metaStatus.accessTokenResponse, googleStatus.accessTokenResponse],
+    [getStatus, setStatus],
   );
+
+  const renderProviderStatus = (
+    provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
+    providerDisplayName: string,
+    status: ProviderStatus,
+    loading: boolean,
+  ) => {
+    if (status.error) {
+      return (
+        <Rows spacing="1u">
+          <Text tone="critical">Error: {status.error}</Text>
+          <Button
+            variant="primary"
+            onClick={() => authorize(provider)}
+            disabled={loading}
+          >
+            Try again
+          </Button>
+        </Rows>
+      );
+    }
+
+    if (loading) {
+      return <LoadingIndicator />;
+    }
+
+    if (status.accessTokenResponse == null) {
+      return (
+        <Rows spacing="2u">
+          <Text>
+            Connect your {providerDisplayName} account to use this provider.
+          </Text>
+          <Button
+            variant="primary"
+            onClick={() => authorize(provider)}
+            disabled={loading}
+          >
+            {`Sign in to ${providerDisplayName}`}
+          </Button>
+        </Rows>
+      );
+    }
+
+    return (
+      <Rows spacing="2u">
+        <Text>Connected to {providerDisplayName}!</Text>
+        <Columns spacing="1u">
+          <Column>
+            <Button
+              variant="secondary"
+              onClick={() => logout(provider)}
+              disabled={loading}
+            >
+              Log out
+            </Button>
+          </Column>
+          <Column>
+            <Button
+              variant="primary"
+              onClick={() => fetchData(provider)}
+              disabled={loading}
+            >
+              Fetch data
+            </Button>
+          </Column>
+        </Columns>
+        {status.responseBody ? (
+          <FormField
+            label="Response"
+            value={JSON.stringify(status.responseBody, null, 2)}
+            control={(props) => (
+              <MultilineInput {...props} maxRows={5} autoGrow readOnly />
+            )}
+          />
+        ) : null}
+      </Rows>
+    );
+  };
 
   const renderProviderSection = (
     provider: typeof META_PROVIDER | typeof GOOGLE_PROVIDER,
@@ -211,7 +294,6 @@ export function App() {
   ) => {
     const status = getStatus(provider);
     const loading = status.loading && status.accessTokenResponse === undefined;
-    const isConnected = status.accessTokenResponse != null;
 
     return (
       <Box
@@ -222,67 +304,7 @@ export function App() {
       >
         <Rows spacing="2u">
           <Title size="small">{providerDisplayName} Provider</Title>
-
-          {status.error ? (
-            <Rows spacing="1u">
-              <Text tone="critical">Error: {status.error}</Text>
-              <Button
-                variant="primary"
-                onClick={() => authorize(provider)}
-                disabled={loading}
-              >
-                Try again
-              </Button>
-            </Rows>
-          ) : loading ? (
-            <LoadingIndicator />
-          ) : !isConnected ? (
-            <Rows spacing="2u">
-              <Text>
-                Connect your {providerDisplayName} account to use this provider.
-              </Text>
-              <Button
-                variant="primary"
-                onClick={() => authorize(provider)}
-                disabled={loading}
-              >
-                {`Sign in to ${providerDisplayName}`}
-              </Button>
-            </Rows>
-          ) : (
-            <Rows spacing="2u">
-              <Text>Connected to {providerDisplayName}!</Text>
-              <Columns spacing="1u">
-                <Column>
-                  <Button
-                    variant="secondary"
-                    onClick={() => logout(provider)}
-                    disabled={loading}
-                  >
-                    Log out
-                  </Button>
-                </Column>
-                <Column>
-                  <Button
-                    variant="primary"
-                    onClick={() => fetchData(provider)}
-                    disabled={loading}
-                  >
-                    Fetch data
-                  </Button>
-                </Column>
-              </Columns>
-              {status.responseBody ? (
-                <FormField
-                  label="Response"
-                  value={JSON.stringify(status.responseBody, null, 2)}
-                  control={(props) => (
-                    <MultilineInput {...props} maxRows={5} autoGrow readOnly />
-                  )}
-                />
-              ) : null}
-            </Rows>
-          )}
+          {renderProviderStatus(provider, providerDisplayName, status, loading)}
         </Rows>
       </Box>
     );

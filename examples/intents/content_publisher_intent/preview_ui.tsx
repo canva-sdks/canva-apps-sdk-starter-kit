@@ -1,5 +1,6 @@
 import type {
   OutputType,
+  Preview,
   PreviewMedia,
   RenderPreviewUiInvocationContext,
 } from "@canva/intents/content";
@@ -18,7 +19,6 @@ import {
   TextPlaceholder,
   ImageCard,
 } from "@canva/app-ui-kit";
-import type { Preview } from "@canva/intents/content";
 import { isImagePreviewReady, type PublishSettings } from "./types";
 
 // Static user data for demo purposes
@@ -208,11 +208,11 @@ const ImagePreview = ({
 
 // Renders individual preview based on its type and status
 const PreviewRenderer = ({ preview }: { preview: Preview }) => {
+  const intl = useIntl();
+
   if (preview.kind === "email") {
     return null;
   }
-
-  const intl = useIntl();
 
   // Handle different preview states
   if (preview.status === "loading") {
