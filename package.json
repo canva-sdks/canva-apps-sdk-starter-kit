@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@canva/app-eslint-plugin": "^1.1.0",
-    "@canva/app-scripts": "^1.2.0",
+    "@canva/app-scripts": "^1.2.1",
     "@swc/core": "1.16.21",
     "@swc/jest": "0.2.39",
     "@swc/plugin-formatjs": "14.0.0",
