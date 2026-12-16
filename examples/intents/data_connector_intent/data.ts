@@ -23,29 +23,26 @@ export type RealEstateDataConfig = {
 export const getRealEstateData = async (
   request: GetDataTableRequest,
 ): Promise<DataTable> => {
-  return new Promise((resolve) => {
-    const { dataSourceRef, limit } = request;
-    if (dataSourceRef != null) {
-      // Parse the saved data source configuration from the request
-      const dataRef = JSON.parse(dataSourceRef?.source) as RealEstateDataConfig;
+  const { dataSourceRef, limit } = request;
 
-      // Use selected stages from config, or default to all stages if none selected
-      const selectedStages = dataRef.selectedStageFilter?.length
-        ? dataRef.selectedStageFilter
-        : saleStageOptions;
+  // Parse the DataSourceRef that the selection UI passed to updateDataRef
+  const dataRef = JSON.parse(dataSourceRef.source) as RealEstateDataConfig;
 
-      // Fetch mock project data
-      const projects = getProjects();
+  // Use selected stages from config, or default to all stages if none selected
+  const selectedStages = dataRef.selectedStageFilter?.length
+    ? dataRef.selectedStageFilter
+    : saleStageOptions;
 
-      // Transform raw project data to Canva's DataTable format
-      const dataTable = transformToDataTable(projects, selectedStages);
+  // Fetch mock project data
+  const projects = getProjects();
 
-      // Apply row limit as specified by Canva's data connector constraints
-      dataTable.rows = dataTable.rows.slice(0, limit.row);
+  // Transform raw project data to Canva's DataTable format
+  const dataTable = transformToDataTable(projects, selectedStages);
 
-      resolve(dataTable);
-    }
-  });
+  // Apply row limit as specified by Canva's data connector constraints
+  dataTable.rows = dataTable.rows.slice(0, limit.row);
+
+  return dataTable;
 };
 
 // Structure representing a real estate project from the mock API

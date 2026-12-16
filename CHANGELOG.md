@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16
+
+### 🐞 Fixed
+
+- Named the `DataSourceRef` passed to `updateDataRef` in the `data_connector_intent` example and explained how Canva passes it back to `getDataTable` and `renderSelectionUi`.
+
+### 📦 Dependencies
+
+- Upgraded `@canva/app-scripts` from `1.2.0` to `1.2.1`.
+
 ## 2026-12-09
 
 ### 🔧 Changed

@@ -1,6 +1,9 @@
 // For usage information, see the README.md file.
 
-import type { RenderSelectionUiRequest } from "@canva/intents/data";
+import type {
+  DataSourceRef,
+  RenderSelectionUiRequest,
+} from "@canva/intents/data";
 import {
   Alert,
   Button,
@@ -63,12 +66,21 @@ export const SelectionUI = (request: RenderSelectionUiRequest) => {
     setError(null);
     setSuccess(false);
 
+    // The app creates the DataSourceRef. Canva stores it and passes it back:
+    // - to getDataTable as request.dataSourceRef, for preview and refresh
+    // - to renderSelectionUi as invocationContext.dataSourceRef, when the
+    //   user edits an existing selection
+    // Canva does not read the source string, so it can hold any serialized
+    // config the app needs to fetch the same data again, up to 5KB.
+    const dataSourceRef: DataSourceRef = {
+      source: JSON.stringify({
+        selectedStageFilter,
+      } satisfies RealEstateDataConfig),
+      title: "Sydney construction project sales in each release stage",
+    };
+
     try {
-      // Call Canva's updateDataRef with the current configuration
-      const result = await request.updateDataRef({
-        source: JSON.stringify({ selectedStageFilter }),
-        title: "Sydney construction project sales in each release stage",
-      });
+      const result = await request.updateDataRef(dataSourceRef);
 
       if (result.status === "completed") {
         setSuccess(true);
